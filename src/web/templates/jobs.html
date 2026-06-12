@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}— Applications{% endblock %}
+{% block page_title %}All Applications ({{ total }}){% endblock %}
+{% block content %}
+<form method="get" class="row g-2 mb-4 align-items-end">
+  <div class="col-md-3"><input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search title or company…"></div>
+  <div class="col-md-2">
+    <select name="portal" class="form-select form-select-sm">
+      <option value="">All Portals</option>
+      {% for p in portals_list %}<option value="{{ p }}" {% if portal==p %}selected{% endif %}>{{ p.capitalize() }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="profile" class="form-select form-select-sm">
+      <option value="">All Profiles</option>
+      {% for p in profiles_list %}<option value="{{ p }}" {% if profile==p %}selected{% endif %}>{{ p.capitalize() }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">All Statuses</option>
+      <option value="applied" {% if status=='applied' %}selected{% endif %}>Applied</option>
+      <option value="failed" {% if status=='failed' %}selected{% endif %}>Failed</option>
+      <option value="skipped" {% if status=='skipped' %}selected{% endif %}>Skipped</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filter</button>
+    <a href="/jobs" class="btn btn-sm btn-outline-secondary">Clear</a>
+  </div>
+  <div class="col-md-1 text-end"><a href="/api/export/csv" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i></a></div>
+</form>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th style="width:130px">Date</th><th>Job Title</th><th>Company</th><th>Portal</th><th>Profile</th><th>Pay Rate</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+        {% for j in jobs %}
+        <tr id="row-{{ j.id }}">
+          <td class="text-secondary" style="font-size:.8rem;white-space:nowrap">{{ (j.applied_at or '')[:16] }}</td>
+          <td style="max-width:260px">
+            {% if j.job_url %}<a href="{{ j.job_url }}" target="_blank" class="text-decoration-none" title="{{ j.job_title }}">{{ (j.job_title or '—')[:60] }}{% if j.job_title and j.job_title|length > 60 %}…{% endif %}</a>
+            {% else %}{{ (j.job_title or '—')[:60] }}{% endif %}
+          </td>
+          <td class="text-secondary">{{ j.company or '—' }}</td>
+          <td><span class="badge bg-secondary">{{ j.portal }}</span></td>
+          <td><span class="badge bg-dark border border-secondary">{{ j.profile }}</span></td>
+          <td class="text-secondary" style="white-space:nowrap">{{ j.pay_rate or '—' }}</td>
+          <td>
+            {% if j.status == 'applied' %}<span class="badge badge-applied">Applied</span>
+            {% elif j.status == 'failed' %}<span class="badge badge-failed">Failed</span>
+            {% else %}<span class="badge badge-skipped">{{ j.status }}</span>{% endif %}
+          </td>
+          <td class="text-secondary" style="font-size:.75rem;max-width:160px"><span title="{{ j.notes }}">{{ (j.notes or '')[:40] }}{% if j.notes and j.notes|length > 40 %}…{% endif %}</span></td>
+          <td><button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="deleteRow({{ j.id }})"><i class="bi bi-trash3"></i></button></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-secondary py-5">No applications found. <a href="/run">Run the bot</a> to get started.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% if pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination pagination-sm justify-content-center">
+    <li class="page-item {% if page==1 %}disabled{% endif %}"><a class="page-link" href="?page={{ page-1 }}&portal={{ portal }}&profile={{ profile }}&status={{ status }}&q={{ search }}">&#8249;</a></li>
+    {% for p in range(1, pages+1) %}
+      {% if p == page %}<li class="page-item active"><a class="page-link" href="#">{{ p }}</a></li>
+      {% elif p <= 3 or p >= pages-2 or (p >= page-2 and p <= page+2) %}<li class="page-item"><a class="page-link" href="?page={{ p }}&portal={{ portal }}&profile={{ profile }}&status={{ status }}&q={{ search }}">{{ p }}</a></li>
+      {% elif p == 4 or p == pages-3 %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {% if page==pages %}disabled{% endif %}"><a class="page-link" href="?page={{ page+1 }}&portal={{ portal }}&profile={{ profile }}&status={{ status }}&q={{ search }}">&#8250;</a></li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+async function deleteRow(id) {
+  if (!confirm('Remove this application record?')) return;
+  const r = await fetch('/api/delete/' + id, { method: 'DELETE' });
+  const d = await r.json();
+  if (d.ok) document.getElementById('row-' + id).remove();
+}
+</script>
+{% endblock %}

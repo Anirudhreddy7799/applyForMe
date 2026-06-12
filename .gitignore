@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# Sensitive credentials — NEVER commit these
+config/config.yaml
+config/google_service_account.json
+config/google_sheet_id.txt
+.env
+.env.local
+.env.*
+
+# Local data
+data/applications.db
+data/sessions/
+screenshots/
+logs/
+*.log
+
+# Resumes (personal documents)
+resumes/*.pdf
+resumes/*.docx
+resumes/*.doc
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Build artifacts
+dist/
+build/__pycache__/
+*.zip
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

@@ -1,0 +1,247 @@
+personal:
+  first_name: ""
+  last_name: ""
+  email: ""
+  phone: ""
+  linkedin_url: ""
+  github_url: ''
+  portfolio_url: ''
+  location:
+    city: frisco
+    state: TX
+    zip: '75034'
+    country: USA
+  authorized_to_work: true
+  require_sponsorship: false
+  pronouns: he/him
+cover_letter_template: "I am a skilled software developer with extensive experience\
+  \ in modern web technologies.\r\nI am interested in C2C contract opportunities and\
+  \ available for virtual interviews.\r\nPlease find my resume attached for your review.\
+  \ I look forward to discussing how my\r\nskills align with your team's needs.\r\n"
+criteria:
+  contract_types:
+  - C2C
+  - Corp to Corp
+  - Corp-to-Corp
+  - Contract
+  min_hourly_rate: 65
+  max_hourly_rate: 200
+  work_modes:
+  - remote
+  - hybrid
+  - onsite
+  interview_type: virtual
+  required_keywords: []
+  excluded_keywords:
+  - W2 only
+  - W-2 only
+  - W2 role
+  - W-2 role
+  - W2 contract
+  - W2/W-2
+  - No C2C
+  - No Corp to Corp
+  - no c2c or c2h
+  - no c2h
+  - Only W2
+  - W2 ONLY
+  - US Citizen only
+  - US Citizens only
+  - Clearance required
+  - Security clearance
+  - Active clearance
+  - onsite interview
+  - in-person interview
+  - local candidates only
+  - must be local
+  - locals only
+profiles:
+  frontend:
+    enabled: false
+    resume_path: ""
+    years_experience: '10'
+    title_keywords:
+    - frontend developer
+    - front end developer
+    - front-end developer
+    - react developer
+    - angular developer
+    - vue developer
+    - ui developer
+    - ui engineer
+    - javascript developer
+    - typescript developer
+    - web developer
+    - web engineer
+    - next.js developer
+    - nextjs developer
+    tech_stack:
+    - React
+    - Angular
+    - Vue.js
+    - JavaScript
+    - TypeScript
+    - HTML5
+    - CSS3
+    - Next.js
+    - Redux
+    - Webpack
+    - Sass/SCSS
+    - REST API
+    - GraphQL
+    - Jest
+    - Cypress
+    search_queries:
+    - React developer C2C contract remote
+    - Frontend developer corp to corp
+    - Angular developer contract C2C
+    - UI developer C2C remote
+    - JavaScript developer contract remote
+    - TypeScript developer C2C
+    - Next.js developer contract
+  backend:
+    enabled: true
+    resume_path: ""
+    years_experience: '10'
+    title_keywords:
+    - backend developer
+    - back end developer
+    - back-end developer
+    - node.js developer
+    - nodejs developer
+    - python developer
+    - java developer
+    - api developer
+    - software engineer
+    - server-side developer
+    - golang developer
+    - go developer
+    - spring boot developer
+    - microservices developer
+    tech_stack:
+    - Node.js
+    - Python
+    - Java
+    - Spring Boot
+    - FastAPI
+    - Django
+    - REST API
+    - GraphQL
+    - PostgreSQL
+    - MySQL
+    - MongoDB
+    - Redis
+    - Docker
+    - Kubernetes
+    - AWS
+    - Microservices
+    search_queries:
+    - Backend developer corp to corp remote
+    - Java developer contract C2C
+    - API developer C2C remote
+    - Microservices developer contract
+  fullstack:
+    enabled: true
+    resume_path: ""
+    years_experience: '10'
+    title_keywords:
+    - full stack developer
+    - fullstack developer
+    - full-stack developer
+    - full stack engineer
+    - fullstack engineer
+    - mern developer
+    - mean developer
+    - software developer
+    - software engineer
+    - application developer
+    tech_stack:
+    - React
+    - Node.js
+    - MongoDB
+    - Express.js
+    - JavaScript
+    - TypeScript
+    - PostgreSQL
+    - AWS
+    - Docker
+    - REST API
+    - GraphQL
+    - Redux
+    - Git
+    search_queries:
+    - Full stack developer C2C contract remote
+    - MERN developer corp to corp
+    - Full stack engineer contract C2C
+    - Software developer C2C remote
+    - Full-stack developer contract
+    - React Node developer C2C
+portals:
+  dice:
+    enabled: true
+    username: ""
+    password: ""
+  linkedin:
+    enabled: false
+    username: ""
+    password: ""
+  indeed:
+    enabled: true
+    auth_method: otp
+    username: ""
+    password: ""
+    session_file: data/sessions/indeed_session.json
+  ziprecruiter:
+    enabled: true
+    auth_method: otp
+    username: ""
+    password: ""
+    session_file: data/sessions/ziprecruiter_session.json
+  techfetch:
+    enabled: true
+    username: ""
+    password: ""
+  monster:
+    enabled: true
+    username: ""
+    password: ""
+  careerbuilder:
+    enabled: true
+    username: ""
+    password: ""
+  glassdoor:
+    enabled: true
+    auth_method: otp
+    username: ""
+    password: ""
+    session_file: data/sessions/glassdoor_session.json
+answers:
+  years_experience: '10'
+  highest_education: Masters degree
+  field_of_study: Computer science
+  graduation_year: '2023'
+  current_employer: "Your Company"
+  willing_to_relocate: true
+  start_availability: 2 weeks
+  desired_hourly_rate: '65'
+  salary_expectation: ''
+  gender: Male
+  ethnicity: Indian
+  disability_status: 'No'
+  veteran_status: 'No'
+email:
+  ""
+  gmail_app_password: ""
+  otp_poll_interval_seconds: 5
+  otp_timeout_seconds: 90
+settings:
+  headless: true
+  max_jobs_per_run: 100
+  max_jobs_per_portal: 30
+  delay_min_seconds: 3
+  delay_max_seconds: 8
+  retry_failed: true
+  screenshot_on_error: true
+  dry_run: true
+  skip_already_applied: true
+  log_level: INFO

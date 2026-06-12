@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}— Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="label">Applied</div><div class="value text-success">{{ applied }}</div></div>
+      <i class="bi bi-check-circle-fill icon text-success"></i>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="label">Failed</div><div class="value text-danger">{{ failed }}</div></div>
+      <i class="bi bi-x-circle-fill icon text-danger"></i>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="label">Skipped</div><div class="value text-secondary">{{ skipped }}</div></div>
+      <i class="bi bi-slash-circle-fill icon text-secondary"></i>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="label">Success Rate</div><div class="value" style="color:#58a6ff">{{ rate }}%</div></div>
+      <i class="bi bi-graph-up-arrow icon" style="color:#58a6ff"></i>
+    </div>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart-fill me-2"></i>Applications by Portal</div>
+      <div class="card-body"><canvas id="portalChart" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-pie-chart-fill me-2"></i>By Profile</div>
+      <div class="card-body d-flex justify-content-center align-items-center">
+        <canvas id="profileChart" style="max-height:220px"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-activity me-2"></i>Applications — Last 30 Days</div>
+      <div class="card-body"><canvas id="dailyChart" height="70"></canvas></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-clock-history me-2"></i>Recent Applications</span>
+    <a href="/jobs" class="btn btn-sm btn-outline-secondary">View All</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Job Title</th><th>Company</th><th>Portal</th><th>Profile</th><th>Pay</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+        <tr>
+          <td class="text-secondary" style="white-space:nowrap">{{ (r.applied_at or '')[:16] }}</td>
+          <td>{% if r.job_url %}<a href="{{ r.job_url }}" target="_blank" class="text-decoration-none">{{ r.job_title or '—' }}</a>{% else %}{{ r.job_title or '—' }}{% endif %}</td>
+          <td>{{ r.company or '—' }}</td>
+          <td><span class="badge bg-secondary">{{ r.portal }}</span></td>
+          <td><span class="badge bg-dark border border-secondary">{{ r.profile }}</span></td>
+          <td class="text-secondary">{{ r.pay_rate or '—' }}</td>
+          <td>
+            {% if r.status == 'applied' %}<span class="badge badge-applied">Applied</span>
+            {% elif r.status == 'failed' %}<span class="badge badge-failed">Failed</span>
+            {% else %}<span class="badge badge-skipped">{{ r.status }}</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-secondary py-4">No applications yet. Run the bot to get started!</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const PORTAL_DATA  = {{ portal_data | tojson }};
+const PROFILE_DATA = {{ profile_data | tojson }};
+const DAILY_DATA   = {{ daily_data | tojson }};
+const COLORS = ['#238636','#1f6feb','#8957e5','#db6d28','#1a7f37','#0d419d','#6e40c9'];
+new Chart(document.getElementById('portalChart'), {
+  type: 'bar',
+  data: {
+    labels: PORTAL_DATA.map(p => p.portal.charAt(0).toUpperCase() + p.portal.slice(1)),
+    datasets: [
+      { label: 'Applied', data: PORTAL_DATA.map(p => p.applied), backgroundColor: '#238636' },
+      { label: 'Failed',  data: PORTAL_DATA.map(p => p.failed),  backgroundColor: '#da3633' },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color: '#8b949e' } } },
+    scales: { x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } }, y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } } } }
+});
+new Chart(document.getElementById('profileChart'), {
+  type: 'doughnut',
+  data: { labels: PROFILE_DATA.map(p => p.profile), datasets: [{ data: PROFILE_DATA.map(p => p.total), backgroundColor: COLORS }] },
+  options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: '#8b949e', padding: 15 } } } }
+});
+const allDays = [];
+const today = new Date();
+for (let i = 29; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); allDays.push(d.toISOString().slice(0,10)); }
+const dailyMap = {};
+DAILY_DATA.forEach(r => dailyMap[r.day] = r.cnt);
+new Chart(document.getElementById('dailyChart'), {
+  type: 'line',
+  data: { labels: allDays.map(d => d.slice(5)), datasets: [{ label: 'Applications', data: allDays.map(d => dailyMap[d] || 0), borderColor: '#58a6ff', backgroundColor: 'rgba(88,166,255,.1)', fill: true, tension: 0.4, pointRadius: 3 }] },
+  options: { responsive: true, plugins: { legend: { display: false } },
+    scales: { x: { ticks: { color: '#8b949e', maxTicksLimit: 15 }, grid: { color: '#21262d' } }, y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' }, beginAtZero: true } } }
+});
+</script>
+{% endblock %}

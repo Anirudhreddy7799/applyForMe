@@ -1,0 +1,736 @@
+{% extends "base.html" %}
+{% block title %}— Config{% endblock %}
+{% block page_title %}Configuration{% endblock %}
+{% block head %}
+<style>
+  .help-box {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+    font-size: .82rem;
+  }
+  .help-box h6 {
+    color: #58a6ff;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: .75rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .help-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: .5rem;
+  }
+  .help-table th {
+    color: #8b949e;
+    font-weight: 600;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 4px 8px 4px 0;
+    border-bottom: 1px solid #21262d;
+    white-space: nowrap;
+  }
+  .help-table td {
+    padding: 5px 8px 5px 0;
+    color: #c9d1d9;
+    border-bottom: 1px solid #161b22;
+    vertical-align: top;
+  }
+  .help-table td:first-child {
+    color: #e3b341;
+    font-family: 'SFMono-Regular', monospace;
+    font-size: .78rem;
+    white-space: nowrap;
+    padding-right: 16px;
+    width: 200px;
+  }
+  .help-note {
+    color: #8b949e;
+    font-size: .8rem;
+    margin-top: .6rem;
+    padding-left: .5rem;
+    border-left: 3px solid #30363d;
+    line-height: 1.5;
+  }
+  .tip-badge {
+    display: inline-block;
+    background: rgba(88,166,255,.15);
+    color: #58a6ff;
+    border: 1px solid rgba(88,166,255,.3);
+    border-radius: 4px;
+    font-size: .72rem;
+    padding: 1px 6px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    margin-right: 4px;
+  }
+  .warn-badge {
+    display: inline-block;
+    background: rgba(227,179,65,.12);
+    color: #e3b341;
+    border: 1px solid rgba(227,179,65,.3);
+    border-radius: 4px;
+    font-size: .72rem;
+    padding: 1px 6px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    margin-right: 4px;
+  }
+  .section-divider {
+    border: none;
+    border-top: 1px solid #21262d;
+    margin: 1.5rem 0;
+  }
+  .portal-card {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: .75rem;
+    transition: border-color .15s;
+  }
+  .portal-card:hover { border-color: #444c56; }
+  .portal-status-best { border-left: 3px solid #238636; }
+  .portal-status-otp  { border-left: 3px solid #e3b341; }
+  .portal-status-ok   { border-left: 3px solid #58a6ff; }
+  .portal-status-exp  { border-left: 3px solid #6e7681; }
+</style>
+{% endblock %}
+{% block content %}
+
+{% if saved %}
+<div class="alert alert-success d-flex align-items-center gap-2 mb-4" role="alert">
+  <i class="bi bi-check-circle-fill"></i>
+  <span>Configuration saved successfully. Changes take effect on the next bot run.</span>
+</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>Error saving configuration: {{ error }}</span>
+</div>
+{% endif %}
+
+<form method="post" autocomplete="off">
+
+  <!-- Tab nav -->
+  <ul class="nav nav-tabs mb-4" id="cfgTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link" id="tab-personal-btn" data-bs-toggle="tab" data-bs-target="#tab-personal" type="button"><i class="bi bi-person-fill me-1"></i>Personal</button></li>
+    <li class="nav-item"><button class="nav-link" id="tab-claude-btn"   data-bs-toggle="tab" data-bs-target="#tab-claude"   type="button"><i class="bi bi-cpu-fill me-1"></i>Claude AI</button></li>
+    <li class="nav-item"><button class="nav-link" id="tab-profiles-btn" data-bs-toggle="tab" data-bs-target="#tab-profiles" type="button"><i class="bi bi-briefcase-fill me-1"></i>Profiles</button></li>
+    <li class="nav-item"><button class="nav-link" id="tab-portals-btn"  data-bs-toggle="tab" data-bs-target="#tab-portals"  type="button"><i class="bi bi-globe me-1"></i>Portals</button></li>
+    <li class="nav-item"><button class="nav-link" id="tab-filters-btn"  data-bs-toggle="tab" data-bs-target="#tab-filters"  type="button"><i class="bi bi-funnel-fill me-1"></i>Filters</button></li>
+    <li class="nav-item"><button class="nav-link" id="tab-email-btn"    data-bs-toggle="tab" data-bs-target="#tab-email"    type="button"><i class="bi bi-envelope-fill me-1"></i>Email / OTP</button></li>
+    <li class="nav-item"><button class="nav-link" id="tab-settings-btn" data-bs-toggle="tab" data-bs-target="#tab-settings" type="button"><i class="bi bi-sliders me-1"></i>Settings</button></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ══════════════════════════════════════════════
+         TAB 1 — PERSONAL
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-personal" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">First Name</label>
+          <input type="text" name="first_name" class="form-control" value="{{ cfg.get('personal',{}).get('first_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">Last Name</label>
+          <input type="text" name="last_name" class="form-control" value="{{ cfg.get('personal',{}).get('last_name','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">Email Address</label>
+          <input type="email" name="email" class="form-control" value="{{ cfg.get('personal',{}).get('email','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">Phone Number</label>
+          <input type="text" name="phone" class="form-control" placeholder="555-867-5309" value="{{ cfg.get('personal',{}).get('phone','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">LinkedIn URL</label>
+          <input type="url" name="linkedin_url" class="form-control" placeholder="https://linkedin.com/in/yourname" value="{{ cfg.get('personal',{}).get('linkedin_url','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">GitHub URL</label>
+          <input type="url" name="github_url" class="form-control" placeholder="https://github.com/yourname" value="{{ cfg.get('personal',{}).get('github_url','') }}">
+        </div>
+        <hr class="section-divider col-12">
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">City</label>
+          <input type="text" name="city" class="form-control" value="{{ cfg.get('personal',{}).get('location',{}).get('city','') }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-secondary">State</label>
+          <input type="text" name="state" class="form-control" placeholder="TX" value="{{ cfg.get('personal',{}).get('location',{}).get('state','') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-secondary">ZIP</label>
+          <input type="text" name="zip" class="form-control" placeholder="78701" value="{{ cfg.get('personal',{}).get('location',{}).get('zip','') }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-secondary">Country</label>
+          <input type="text" name="country" class="form-control" value="{{ cfg.get('personal',{}).get('location',{}).get('country','USA') }}">
+        </div>
+        <hr class="section-divider col-12">
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="authorized_to_work" id="auth_work"
+              {% if cfg.get('personal',{}).get('authorized_to_work', True) %}checked{% endif %}>
+            <label class="form-check-label" for="auth_work">Authorized to work in the US</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="require_sponsorship" id="req_spon"
+              {% if cfg.get('personal',{}).get('require_sponsorship', False) %}checked{% endif %}>
+            <label class="form-check-label" for="req_spon">Require visa sponsorship</label>
+          </div>
+        </div>
+        <hr class="section-divider col-12">
+        <div class="col-12">
+          <label class="form-label small text-secondary">Cover Letter Template</label>
+          <textarea name="cover_letter_template" class="form-control" rows="6"
+            placeholder="Dear Hiring Manager,&#10;&#10;I am excited to apply for the {job_title} position at {company}. As a C2C contractor with {years} years of experience in {skills}, I bring a strong track record of delivering results...&#10;&#10;Sincerely,&#10;{first_name} {last_name}">{{ cfg.get('cover_letter_template','') }}</textarea>
+        </div>
+        <hr class="section-divider col-12">
+        <div class="col-12"><p class="text-secondary small mb-2">Common Application Answers</p></div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Years of Experience</label>
+          <input type="text" name="years_experience" class="form-control" placeholder="8" value="{{ cfg.get('answers',{}).get('years_experience','') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Highest Education</label>
+          <input type="text" name="highest_education" class="form-control" placeholder="Bachelor's" value="{{ cfg.get('answers',{}).get('highest_education','') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Field of Study</label>
+          <input type="text" name="field_of_study" class="form-control" placeholder="Computer Science" value="{{ cfg.get('answers',{}).get('field_of_study','') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Desired Hourly Rate ($)</label>
+          <input type="number" name="desired_hourly_rate" class="form-control" value="{{ cfg.get('answers',{}).get('desired_hourly_rate','85') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Current Employer</label>
+          <input type="text" name="current_employer" class="form-control" placeholder="Self-employed / LLC" value="{{ cfg.get('answers',{}).get('current_employer','') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Start Availability</label>
+          <input type="text" name="start_availability" class="form-control" placeholder="Immediately" value="{{ cfg.get('answers',{}).get('start_availability','') }}">
+        </div>
+      </div>
+
+      <!-- Help box: Personal -->
+      <div class="help-box">
+        <h6><i class="bi bi-info-circle-fill"></i> Field Reference — Personal &amp; Answers</h6>
+        <table class="help-table">
+          <thead><tr><th>Field</th><th>How it is used</th></tr></thead>
+          <tbody>
+            <tr><td>First / Last Name</td><td>Auto-filled into every name field on application forms. Used as <code>{first_name}</code> and <code>{last_name}</code> placeholders in the cover letter template.</td></tr>
+            <tr><td>Email Address</td><td>Filled into email fields and used as the login username for portals that support email login (Dice, Indeed, etc.).</td></tr>
+            <tr><td>Phone Number</td><td>Format: <code>555-867-5309</code> or <code>(555) 867-5309</code>. The bot strips non-digits before entering into strict numeric fields.</td></tr>
+            <tr><td>LinkedIn / GitHub URL</td><td>Pasted into profile-link fields that many tech job forms request. Leave blank if you prefer not to share.</td></tr>
+            <tr><td>City / State / ZIP / Country</td><td>Used by the smart location picker on portals that auto-complete city names. ZIP is a fallback for radius-search fields.</td></tr>
+            <tr><td>Authorized to Work</td><td>Answers "Are you authorized to work in the US?" — toggle ON for US citizens and permanent residents.</td></tr>
+            <tr><td>Require Sponsorship</td><td>Answers "Do you require sponsorship?" — toggle OFF for C2C contractors who do not need H-1B sponsorship.</td></tr>
+            <tr><td>Cover Letter Template</td><td>Supports placeholders: <code>{job_title}</code>, <code>{company}</code>, <code>{first_name}</code>, <code>{last_name}</code>, <code>{years}</code>, <code>{skills}</code>. Leave blank to skip cover letter fields.</td></tr>
+            <tr><td>Years of Experience</td><td>Used for numeric dropdown/input fields asking total IT or development experience. A single number like <code>8</code> works best.</td></tr>
+            <tr><td>Highest Education</td><td>Matched against dropdown options. Common values: <code>Bachelor's</code>, <code>Master's</code>, <code>Associate's</code>, <code>High School</code>.</td></tr>
+            <tr><td>Desired Hourly Rate</td><td>Pre-fills salary/rate expectation fields. Set this to your target bill rate, not your take-home rate.</td></tr>
+            <tr><td>Current Employer</td><td>Used for "Current company" fields. <code>Self-employed</code> or your LLC name works well for C2C contractors.</td></tr>
+            <tr><td>Start Availability</td><td>Answers "When can you start?" Common values: <code>Immediately</code>, <code>2 weeks notice</code>, <code>1 week</code>.</td></tr>
+          </tbody>
+        </table>
+        <p class="help-note"><span class="tip-badge">TIP</span> All personal data stays on your local machine inside <code>config/config.yaml</code>. It is never sent to any third-party service except the job portals themselves.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 2 — CLAUDE AI
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-claude" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label small text-secondary">Claude API Key</label>
+          <div class="input-group">
+            <input type="password" name="claude_api_key" id="claude_key_input" class="form-control font-monospace"
+              placeholder="sk-ant-api03-…"
+              value="{{ cfg.get('claude_api_key','') }}">
+            <button type="button" class="btn btn-outline-secondary" onclick="toggleKey('claude_key_input', this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="form-text text-secondary mt-1">Leave blank to use rule-based answer matching instead of AI.</div>
+        </div>
+      </div>
+
+      <!-- Help box: Claude AI -->
+      <div class="help-box">
+        <h6><i class="bi bi-cpu-fill"></i> What the Claude API Key Enables</h6>
+        <table class="help-table">
+          <thead><tr><th>Feature</th><th>Without Key (rule-based)</th><th>With Key (AI-powered)</th></tr></thead>
+          <tbody>
+            <tr><td>Standard form fields</td><td>Keyword matching against known field labels</td><td>Same speed — AI not called for simple fields</td></tr>
+            <tr><td>Open-ended questions</td><td>Skipped or left blank</td><td>Claude generates contextual answers based on your profile</td></tr>
+            <tr><td>Cover letter generation</td><td>Uses your static template verbatim</td><td>Claude personalizes each letter to the job description</td></tr>
+            <tr><td>Ambiguous dropdowns</td><td>Best-guess from option text</td><td>Claude reads context and picks the most appropriate option</td></tr>
+            <tr><td>Multi-page screener Qs</td><td>May fail on unexpected questions</td><td>Handles novel question formats gracefully</td></tr>
+          </tbody>
+        </table>
+        <hr class="section-divider">
+        <h6><i class="bi bi-key-fill"></i> How to Get a Free API Key</h6>
+        <ol style="color:#c9d1d9; font-size:.83rem; line-height:1.8; padding-left:1.2rem; margin-bottom:.5rem;">
+          <li>Go to <strong>console.anthropic.com</strong> and sign in (or create a free account).</li>
+          <li>Click <strong>API Keys</strong> in the left sidebar.</li>
+          <li>Click <strong>Create Key</strong>, give it a name like <em>ApplyForMe</em>.</li>
+          <li>Copy the key — it starts with <code>sk-ant-api03-</code>.</li>
+          <li>Paste it into the field above and save.</li>
+        </ol>
+        <p class="help-note">
+          <span class="warn-badge">SECURITY</span> The key is stored in plaintext in <code>config/config.yaml</code>.
+          Do not share that file or commit it to a public repository.
+          The bot uses <strong>claude-3-haiku</strong> by default (cheapest/fastest). A typical 100-application run costs less than $0.10.
+        </p>
+        <p class="help-note">
+          <span class="tip-badge">TIP</span> New Anthropic accounts receive free credits. You can run hundreds of applications before spending a cent.
+        </p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 3 — PROFILES
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-profiles" role="tabpanel">
+      {% for pname, plabel, pcolor in [('frontend','Frontend Dev','#1f6feb'),('backend','Backend Dev','#238636'),('fullstack','Full-Stack Dev','#8957e5')] %}
+      <div class="card mb-4" style="border-left: 3px solid {{ pcolor }}">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span style="color:{{ pcolor }}; font-weight:600"><i class="bi bi-briefcase-fill me-2"></i>{{ plabel }}</span>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" name="{{ pname }}_enabled" id="{{ pname }}_en"
+              {% if cfg.get('profiles',{}).get(pname,{}).get('enabled', True) %}checked{% endif %}>
+            <label class="form-check-label small" for="{{ pname }}_en">Enabled</label>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small text-secondary">Resume Path</label>
+              <input type="text" name="{{ pname }}_resume" class="form-control font-monospace"
+                placeholder="/Users/yourname/resumes/{{ pname }}_resume.pdf"
+                value="{{ cfg.get('profiles',{}).get(pname,{}).get('resume_path','') }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label small text-secondary">Search Queries <span class="text-muted">(one per line)</span></label>
+              <textarea name="{{ pname }}_queries" class="form-control font-monospace" rows="5"
+                placeholder="React developer C2C&#10;Vue.js frontend engineer remote&#10;JavaScript UI developer contract">{{ '\n'.join(cfg.get('profiles',{}).get(pname,{}).get('search_queries',[])) }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Help box: Profiles -->
+      <div class="help-box">
+        <h6><i class="bi bi-briefcase-fill"></i> Understanding Profiles</h6>
+        <table class="help-table">
+          <thead><tr><th>Setting</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Enabled toggle</td><td>Disabled profiles are completely skipped during bot runs. Use this to temporarily pause a profile without deleting its config.</td></tr>
+            <tr><td>Resume Path — Mac</td><td>Use absolute paths: <code>/Users/yourname/resumes/frontend.pdf</code>. Drag the file from Finder and the path auto-fills in Terminal with <code>pwd</code>.</td></tr>
+            <tr><td>Resume Path — Windows</td><td>Use backslashes or forward slashes: <code>C:\Users\yourname\resumes\backend.pdf</code> or <code>C:/Users/yourname/resumes/backend.pdf</code>. Both work.</td></tr>
+            <tr><td>Resume format</td><td>PDF is strongly recommended. Some portals also accept .docx. The bot uploads the file directly — keep it under 5 MB.</td></tr>
+            <tr><td>Search Queries</td><td>Each line becomes a separate search executed on every enabled portal. The bot searches for each query and processes matching job listings.</td></tr>
+          </tbody>
+        </table>
+        <hr class="section-divider">
+        <h6><i class="bi bi-lightbulb-fill"></i> Search Query Best Practices</h6>
+        <table class="help-table">
+          <thead><tr><th>Strategy</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Include contract type</td><td><code>React developer C2C</code> — surfaces C2C-friendly postings</td></tr>
+            <tr><td>Add "remote"</td><td><code>Node.js backend engineer remote</code> — many portals filter by this keyword</td></tr>
+            <tr><td>Vary title synonyms</td><td><code>Full stack developer</code>, <code>Full-stack engineer</code>, <code>Web application developer</code></td></tr>
+            <tr><td>Tech stack specifics</td><td><code>React TypeScript developer</code> surfaces higher-quality matches</td></tr>
+            <tr><td>Keep it short</td><td>3–5 words per query performs better than long sentences on most portals</td></tr>
+            <tr><td>Avoid over-filtering</td><td>Don't add salary in the query — use the Filters tab instead so the bot can check pay rate from the listing</td></tr>
+          </tbody>
+        </table>
+        <p class="help-note"><span class="tip-badge">TIP</span> 5–8 queries per profile is a good starting point. You can add more as you see which queries produce quality matches.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 4 — PORTALS
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-portals" role="tabpanel">
+      {% set portal_meta = {
+        'dice':          {'label':'Dice','icon':'bi-dice-5-fill','cls':'portal-status-best','badge':'Best for C2C','badge_cls':'tip-badge'},
+        'indeed':        {'label':'Indeed','icon':'bi-briefcase-fill','cls':'portal-status-otp','badge':'OTP Required','badge_cls':'warn-badge'},
+        'ziprecruiter':  {'label':'ZipRecruiter','icon':'bi-lightning-fill','cls':'portal-status-otp','badge':'OTP Required','badge_cls':'warn-badge'},
+        'glassdoor':     {'label':'Glassdoor','icon':'bi-door-open-fill','cls':'portal-status-otp','badge':'OTP Required','badge_cls':'warn-badge'},
+        'techfetch':     {'label':'TechFetch','icon':'bi-cpu','cls':'portal-status-ok','badge':'IT Focused','badge_cls':'tip-badge'},
+        'monster':       {'label':'Monster','icon':'bi-emoji-dizzy-fill','cls':'portal-status-ok','badge':'General','badge_cls':'tip-badge'},
+        'careerbuilder': {'label':'CareerBuilder','icon':'bi-building','cls':'portal-status-exp','badge':'Experimental','badge_cls':'warn-badge'},
+      } %}
+      {% for pname, meta in portal_meta.items() %}
+      <div class="portal-card {{ meta.cls }}">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi {{ meta.icon }}" style="font-size:1.2rem; color:#8b949e"></i>
+            <strong>{{ meta.label }}</strong>
+            <span class="{{ meta.badge_cls }}">{{ meta.badge }}</span>
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" name="{{ pname }}_enabled" id="{{ pname }}_en"
+              {% if cfg.get('portals',{}).get(pname,{}).get('enabled', False) %}checked{% endif %}>
+            <label class="form-check-label small" for="{{ pname }}_en">Enabled</label>
+          </div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label small text-secondary">Username / Email</label>
+            <input type="text" name="{{ pname }}_username" class="form-control form-control-sm"
+              value="{{ cfg.get('portals',{}).get(pname,{}).get('username','') }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small text-secondary">Password</label>
+            <div class="input-group input-group-sm">
+              <input type="password" name="{{ pname }}_password" id="pw_{{ pname }}" class="form-control"
+                placeholder="{% if cfg.get('portals',{}).get(pname,{}).get('password','') %}(saved){% else %}Enter password{% endif %}">
+              <button type="button" class="btn btn-outline-secondary" onclick="toggleKey('pw_{{ pname }}', this)"><i class="bi bi-eye"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Help box: Portals -->
+      <div class="help-box">
+        <h6><i class="bi bi-globe"></i> Portal Status &amp; Notes</h6>
+        <table class="help-table">
+          <thead><tr><th>Portal</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Dice</td>
+              <td><span class="tip-badge">BEST</span></td>
+              <td>Best portal for C2C/contract IT roles. "Easy Apply" is widely available. High concentration of $65+/hr postings. Login is stable — no OTP in most sessions.</td>
+            </tr>
+            <tr>
+              <td>Indeed</td>
+              <td><span class="warn-badge">OTP</span></td>
+              <td>Large volume but OTP (one-time password) email verification is triggered on first login and periodically after. Set up Gmail App Password in the Email tab so the bot can auto-read OTP codes.</td>
+            </tr>
+            <tr>
+              <td>ZipRecruiter</td>
+              <td><span class="warn-badge">OTP</span></td>
+              <td>Good volume of remote contracts. Uses magic-link login — an email link is sent each session. Bot intercepts the link via Gmail. Requires Email/OTP tab to be configured.</td>
+            </tr>
+            <tr>
+              <td>Glassdoor</td>
+              <td><span class="warn-badge">OTP</span></td>
+              <td>Often redirects to Indeed Easy Apply for application flow. OTP via email on login. Useful for company culture context but lower C2C volume than Dice.</td>
+            </tr>
+            <tr>
+              <td>TechFetch</td>
+              <td><span class="tip-badge">OK</span></td>
+              <td>IT-focused job board with strong C2C filtering. No OTP. Login is email+password. Lower volume than Dice but high C2C relevance ratio.</td>
+            </tr>
+            <tr>
+              <td>Monster</td>
+              <td><span class="tip-badge">OK</span></td>
+              <td>General job board. Decent contract volume. Standard email+password login. Apply flow varies by posting — some redirect to company ATS.</td>
+            </tr>
+            <tr>
+              <td>CareerBuilder</td>
+              <td><span class="warn-badge">EXPERIMENTAL</span></td>
+              <td>Anti-bot measures are aggressive. Use cautiously. Login sometimes requires CAPTCHA solving. Recommended: enable only after Dice/Indeed are working well.</td>
+            </tr>
+          </tbody>
+        </table>
+        <hr class="section-divider">
+        <h6><i class="bi bi-envelope-open-fill"></i> How OTP Sessions Work</h6>
+        <p style="color:#c9d1d9; font-size:.83rem; line-height:1.7; margin-bottom:.5rem;">
+          For portals marked OTP, the bot will:
+        </p>
+        <ol style="color:#c9d1d9; font-size:.83rem; line-height:1.8; padding-left:1.2rem; margin-bottom:.5rem;">
+          <li>Navigate to the portal login page and enter your credentials.</li>
+          <li>When prompted for a one-time code or magic link, pause and check your Gmail inbox via IMAP.</li>
+          <li>Extract the code or link from the latest email from the portal.</li>
+          <li>Enter the code or click the link automatically, completing login.</li>
+          <li>Save the browser session (cookies) so future runs within the same day skip OTP entirely.</li>
+        </ol>
+        <p class="help-note"><span class="tip-badge">TIP</span> Sessions are saved in <code>data/sessions/</code>. Deleting that folder forces a fresh login on the next run.</p>
+        <p class="help-note"><span class="warn-badge">NOTE</span> Passwords are stored in plaintext in <code>config/config.yaml</code>. Keep that file private and out of version control.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 5 — FILTERS
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-filters" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Minimum Hourly Rate ($)</label>
+          <input type="number" name="min_hourly_rate" class="form-control" min="0" max="500"
+            value="{{ cfg.get('criteria',{}).get('min_hourly_rate', 65) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Maximum Hourly Rate ($)</label>
+          <input type="number" name="max_hourly_rate" class="form-control" min="0" max="1000"
+            value="{{ cfg.get('criteria',{}).get('max_hourly_rate', 200) }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small text-secondary">Excluded Keywords <span class="text-muted">(one per line — skip any posting that contains these words)</span></label>
+          <textarea name="excluded_keywords" class="form-control font-monospace" rows="10"
+            placeholder="W2 only&#10;US citizen only&#10;Security clearance&#10;TS/SCI&#10;Fulltime only&#10;No C2C&#10;No corp-to-corp&#10;Permanent only">{{ '\n'.join(cfg.get('criteria',{}).get('excluded_keywords',[])) }}</textarea>
+        </div>
+      </div>
+
+      <!-- Help box: Filters -->
+      <div class="help-box">
+        <h6><i class="bi bi-funnel-fill"></i> How Filtering Works</h6>
+        <table class="help-table">
+          <thead><tr><th>Filter</th><th>Behaviour</th></tr></thead>
+          <tbody>
+            <tr><td>Min Hourly Rate</td><td>The bot extracts pay rate from the job listing (e.g., "$70/hr", "70-90/hour", "$145K" converted to hourly). If the rate is below the minimum, the job is recorded as <strong>skipped</strong> and no application is submitted. Default: <code>65</code>.</td></tr>
+            <tr><td>Max Hourly Rate</td><td>Postings above this threshold are also skipped — they are usually mis-categorized or test listings. Default: <code>200</code>. Set to <code>9999</code> to disable the upper bound.</td></tr>
+            <tr><td>Pay rate not listed</td><td>When no rate is found in the posting, the bot applies by default (to avoid missing unlisted-but-valid roles). You can change this behaviour in <code>src/core/filter.py</code>.</td></tr>
+            <tr><td>Excluded Keywords</td><td>Checked against the full job title + description text (case-insensitive). If any keyword matches, the job is skipped.</td></tr>
+          </tbody>
+        </table>
+        <hr class="section-divider">
+        <h6><i class="bi bi-list-check"></i> Recommended Excluded Keywords for C2C Filtering</h6>
+        <table class="help-table">
+          <thead><tr><th>Keyword</th><th>Why exclude</th></tr></thead>
+          <tbody>
+            <tr><td><code>W2 only</code></td><td>Explicitly forbids C2C/1099 arrangements</td></tr>
+            <tr><td><code>No C2C</code></td><td>Direct exclusion of corp-to-corp</td></tr>
+            <tr><td><code>No corp-to-corp</code></td><td>Same meaning, different phrasing</td></tr>
+            <tr><td><code>US citizen only</code></td><td>May indicate clearance or W2-only role</td></tr>
+            <tr><td><code>Security clearance required</code></td><td>Clearance roles are almost always W2 through a cleared employer</td></tr>
+            <tr><td><code>TS/SCI</code></td><td>Top Secret clearance — not compatible with independent contracting</td></tr>
+            <tr><td><code>Permanent only</code></td><td>Full-time permanent employee roles only</td></tr>
+            <tr><td><code>Fulltime only</code></td><td>Same — full-time FTE, no contract</td></tr>
+            <tr><td><code>No third party</code></td><td>Some agencies use this to exclude staffing firms / C2C vendors</td></tr>
+          </tbody>
+        </table>
+        <p class="help-note"><span class="tip-badge">TIP</span> Keep keywords short and unambiguous. <code>W2</code> alone would also match <code>W2 or C2C accepted</code>, which you want to apply to. Use <code>W2 only</code> instead.</p>
+        <p class="help-note"><span class="tip-badge">TIP</span> After your first run, check the Skipped applications in the Applications tab and refine keywords based on what was incorrectly filtered.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 6 — EMAIL / OTP
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-email" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">Gmail Address</label>
+          <input type="email" name="gmail_address" class="form-control"
+            placeholder="yourname@gmail.com"
+            value="{{ cfg.get('email',{}).get('gmail_address','') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small text-secondary">Gmail App Password</label>
+          <div class="input-group">
+            <input type="password" name="gmail_app_password" id="gmail_app_pw" class="form-control font-monospace"
+              placeholder="{% if cfg.get('email',{}).get('gmail_app_password','') %}(saved — 16 chars){% else %}xxxx xxxx xxxx xxxx{% endif %}">
+            <button type="button" class="btn btn-outline-secondary" onclick="toggleKey('gmail_app_pw', this)"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="form-text text-secondary">16-character app-specific password — NOT your regular Gmail password.</div>
+        </div>
+      </div>
+
+      <!-- Help box: Email / OTP -->
+      <div class="help-box">
+        <h6><i class="bi bi-envelope-fill"></i> When Email / OTP is Needed</h6>
+        <p style="color:#c9d1d9; font-size:.83rem; line-height:1.7; margin-bottom:.75rem;">
+          Three portals — <strong>Indeed</strong>, <strong>ZipRecruiter</strong>, and <strong>Glassdoor</strong> — send a one-time code or magic link to your email on login.
+          The bot reads your Gmail inbox via IMAP to retrieve the code automatically, without any manual intervention.
+          This tab is <strong>only required</strong> if you enable those portals.
+        </p>
+        <hr class="section-divider">
+        <h6><i class="bi bi-key-fill"></i> Step-by-Step: Generate a Gmail App Password</h6>
+        <ol style="color:#c9d1d9; font-size:.83rem; line-height:2; padding-left:1.2rem; margin-bottom:.5rem;">
+          <li>Sign in to your Google Account at <strong>myaccount.google.com</strong>.</li>
+          <li>Click <strong>Security</strong> in the left sidebar.</li>
+          <li>Under "How you sign in to Google", click <strong>2-Step Verification</strong> and make sure it is <strong>turned ON</strong>.<br>
+              <span class="warn-badge">REQUIRED</span> App passwords only work when 2-Step Verification is enabled.</li>
+          <li>Go back to Security and search for <strong>App passwords</strong> (or scroll down to find it).</li>
+          <li>In the "App name" field, type <code>ApplyForMe</code> and click <strong>Create</strong>.</li>
+          <li>Google displays a <strong>16-character password</strong> like <code>abcd efgh ijkl mnop</code>.</li>
+          <li>Copy it (spaces are optional — the bot strips them) and paste it into the field above.</li>
+          <li>Click <strong>Done</strong> in Google — the password is shown only once.</li>
+        </ol>
+        <hr class="section-divider">
+        <h6><i class="bi bi-shield-lock-fill"></i> Security Notes</h6>
+        <table class="help-table">
+          <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><td>Is this my main Gmail password?</td><td>No. An App Password is a separate 16-char password that grants read-only IMAP access. It cannot be used to log into Gmail in a browser.</td></tr>
+            <tr><td>What access does the bot have?</td><td>The bot connects via IMAP and searches <em>only</em> for emails from known portal senders (e.g., <code>@indeed.com</code>) in the last 5 minutes. It does not read, forward, or delete other emails.</td></tr>
+            <tr><td>Where is this stored?</td><td>In <code>config/config.yaml</code> on your local machine — never uploaded anywhere.</td></tr>
+            <tr><td>Can I revoke it?</td><td>Yes. Return to Google Account → Security → App passwords, find "ApplyForMe", and delete it. The bot will lose IMAP access immediately.</td></tr>
+          </tbody>
+        </table>
+        <p class="help-note"><span class="tip-badge">TIP</span> Use a dedicated Gmail account for job applications — one that you also register with the job portals. This keeps OTP emails tidy and makes the bot more reliable.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 7 — SETTINGS
+    ══════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-settings" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="headless" id="headless"
+              {% if cfg.get('settings',{}).get('headless', True) %}checked{% endif %}>
+            <label class="form-check-label" for="headless">Headless browser (no visible window)</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="dry_run" id="dry_run"
+              {% if cfg.get('settings',{}).get('dry_run', False) %}checked{% endif %}>
+            <label class="form-check-label" for="dry_run">Dry run mode (no actual applications submitted)</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="skip_already_applied" id="skip_already"
+              {% if cfg.get('settings',{}).get('skip_already_applied', True) %}checked{% endif %}>
+            <label class="form-check-label" for="skip_already">Skip jobs already applied to (dedup by URL)</label>
+          </div>
+        </div>
+        <hr class="section-divider col-12">
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Max Jobs Per Run (total)</label>
+          <input type="number" name="max_jobs_per_run" class="form-control" min="1" max="1000"
+            value="{{ cfg.get('settings',{}).get('max_jobs_per_run', 100) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Max Jobs Per Portal</label>
+          <input type="number" name="max_jobs_per_portal" class="form-control" min="1" max="500"
+            value="{{ cfg.get('settings',{}).get('max_jobs_per_portal', 30) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Log Level</label>
+          <select name="log_level" class="form-select">
+            {% for level in ['DEBUG','INFO','WARNING','ERROR'] %}
+            <option value="{{ level }}" {% if cfg.get('settings',{}).get('log_level','INFO')==level %}selected{% endif %}>{{ level }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Min Delay Between Actions (seconds)</label>
+          <input type="number" name="delay_min_seconds" class="form-control" min="1" max="60"
+            value="{{ cfg.get('settings',{}).get('delay_min_seconds', 3) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Max Delay Between Actions (seconds)</label>
+          <input type="number" name="delay_max_seconds" class="form-control" min="1" max="120"
+            value="{{ cfg.get('settings',{}).get('delay_max_seconds', 8) }}">
+        </div>
+      </div>
+
+      <!-- Help box: Settings -->
+      <div class="help-box">
+        <h6><i class="bi bi-sliders"></i> Settings Reference</h6>
+        <table class="help-table">
+          <thead><tr><th>Setting</th><th>Recommended</th><th>Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Headless browser</td><td>ON for production</td><td>Runs Chromium without a visible window — faster and uses less RAM. Turn OFF when debugging to watch the bot in action.</td></tr>
+            <tr><td>Dry run mode</td><td>ON for first test</td><td>The bot navigates to every job and fills out forms but stops short of clicking the final Submit button. Use this to verify setup before real applications. Jobs are logged with status <code>dry_run</code>.</td></tr>
+            <tr><td>Skip already applied</td><td>ON (always)</td><td>The bot checks the database before applying. If the same job URL was applied to in a previous run, it is skipped. Prevents duplicate applications.</td></tr>
+            <tr><td>Max Jobs Per Run</td><td>100</td><td>Hard cap on total applications across all portals and profiles in a single run. Prevents runaway runs. Raise to 200–300 for aggressive days.</td></tr>
+            <tr><td>Max Jobs Per Portal</td><td>30</td><td>Cap per portal per run. Helps distribute applications across portals. Dice can handle 50; more cautious portals should stay at 20–30.</td></tr>
+            <tr><td>Min / Max Delay</td><td>3 / 8 seconds</td><td>A random delay is picked between these values before each form interaction. Human-like variation reduces bot-detection risk. Never set minimum below 2 seconds.</td></tr>
+            <tr><td>Log Level</td><td>INFO</td><td><code>DEBUG</code> logs every element interaction (very verbose). <code>INFO</code> logs job-level events. <code>WARNING</code> logs only problems. Use <code>DEBUG</code> when troubleshooting a portal.</td></tr>
+          </tbody>
+        </table>
+        <hr class="section-divider">
+        <h6><i class="bi bi-calendar-check"></i> Recommended Run Schedule</h6>
+        <table class="help-table">
+          <thead><tr><th>Scenario</th><th>Suggested Settings</th></tr></thead>
+          <tbody>
+            <tr><td>First-time setup test</td><td>Dry run ON, headless OFF, max 10 jobs, single portal (Dice), single profile</td></tr>
+            <tr><td>Daily production run</td><td>Dry run OFF, headless ON, max 100 jobs, all portals, all profiles</td></tr>
+            <tr><td>Aggressive job search</td><td>Max 200 jobs, max 50 per portal, delays 2–5 sec — monitor for CAPTCHA failures</td></tr>
+            <tr><td>Debugging a portal</td><td>Dry run ON, headless OFF, log level DEBUG, single portal, max 3 jobs</td></tr>
+          </tbody>
+        </table>
+        <p class="help-note"><span class="warn-badge">CAUTION</span> Setting delays below 2 seconds or max jobs above 200 per portal increases the chance of rate-limiting or temporary account flags on some portals. Dice is most tolerant; Indeed is least.</p>
+      </div>
+    </div>
+
+  </div><!-- end tab-content -->
+
+  <!-- Save / Reset buttons -->
+  <div class="d-flex gap-3 mt-4 pt-3" style="border-top: 1px solid #30363d;">
+    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save-fill me-2"></i>Save Configuration</button>
+    <button type="reset" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset to Saved</button>
+  </div>
+
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+// Toggle password visibility
+function toggleKey(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.innerHTML = '<i class="bi bi-eye-slash"></i>';
+  } else {
+    input.type = 'password';
+    btn.innerHTML = '<i class="bi bi-eye"></i>';
+  }
+}
+
+// Tab persistence — remember last active tab across page loads
+const TAB_KEY = 'cfgActiveTab';
+const tabButtons = document.querySelectorAll('#cfgTabs [data-bs-toggle="tab"]');
+
+// Restore saved tab
+const savedTab = localStorage.getItem(TAB_KEY);
+let activated = false;
+if (savedTab) {
+  tabButtons.forEach(btn => {
+    if (btn.getAttribute('data-bs-target') === savedTab) {
+      btn.click();
+      activated = true;
+    }
+  });
+}
+if (!activated) {
+  // Default: activate first tab
+  const firstTab = document.querySelector('#cfgTabs [data-bs-toggle="tab"]');
+  if (firstTab) firstTab.click();
+}
+
+// Save tab on change
+tabButtons.forEach(btn => {
+  btn.addEventListener('shown.bs.tab', (e) => {
+    localStorage.setItem(TAB_KEY, e.target.getAttribute('data-bs-target'));
+  });
+});
+
+// If saved=True, scroll to top and highlight the save button briefly
+{% if saved %}
+window.scrollTo(0, 0);
+const saveBtn = document.querySelector('button[type="submit"]');
+if (saveBtn) {
+  saveBtn.style.background = '#2ea043';
+  setTimeout(() => { saveBtn.style.background = ''; }, 2000);
+}
+{% endif %}
+</script>
+{% endblock %}

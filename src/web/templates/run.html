@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}— Run Bot{% endblock %}
+{% block page_title %}Run Bot{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-sliders me-2"></i>Run Options</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label small text-secondary">Portal</label>
+          <select id="sel-portal" class="form-select form-select-sm">
+            <option value="">All enabled portals</option>
+            {% for p in portals %}<option value="{{ p }}">{{ p.capitalize() }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-secondary">Profile</label>
+          <select id="sel-profile" class="form-select form-select-sm">
+            <option value="">All enabled profiles</option>
+            {% for p in profiles %}<option value="{{ p }}">{{ p.capitalize() }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" id="dry-run">
+          <label class="form-check-label small" for="dry-run">Dry run (no actual apply)</label>
+        </div>
+        <div class="d-flex gap-2">
+          <button id="btn-start" class="btn btn-primary flex-grow-1" onclick="startBot()"><i class="bi bi-play-fill me-1"></i>Start</button>
+          <button id="btn-stop" class="btn btn-danger flex-grow-1" onclick="stopBot()" disabled><i class="bi bi-stop-fill me-1"></i>Stop</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-bar-chart me-2"></i>Session Stats</div>
+      <div class="card-body"><div id="session-stats" class="text-secondary small">Stats update when run completes.</div></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-terminal me-2"></i>Live Output</span>
+        <div class="d-flex align-items-center gap-2">
+          <span id="run-status" class="badge bg-secondary">Idle</span>
+          <button class="btn btn-sm btn-outline-secondary py-0" onclick="clearLog()">Clear</button>
+        </div>
+      </div>
+      <div class="card-body p-0"><div id="log-box" class="log-box" style="border:none;border-radius:0 0 8px 8px"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let es = null;
+function colorLine(line) {
+  if (line.includes('✓ Applied') || line.includes('[applied]') || line.includes('login successful')) return `<span class="log-ok">${escHtml(line)}</span>`;
+  if (line.includes('ERROR') || line.includes('✗ Failed') || line.includes('[failed]')) return `<span class="log-error">${escHtml(line)}</span>`;
+  if (line.includes('WARNING') || line.includes('SKIP')) return `<span class="log-warn">${escHtml(line)}</span>`;
+  if (line.includes('INFO') || line.includes('Searching') || line.includes('APPLYING')) return `<span class="log-info">${escHtml(line)}</span>`;
+  return escHtml(line);
+}
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function appendLog(line) {
+  const box = document.getElementById('log-box');
+  const el = document.createElement('div');
+  el.innerHTML = colorLine(line);
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog() { document.getElementById('log-box').innerHTML = ''; }
+function setRunning(running) {
+  document.getElementById('btn-start').disabled = running;
+  document.getElementById('btn-stop').disabled  = !running;
+  const badge = document.getElementById('run-status');
+  if (running) { badge.className = 'badge bg-success pulse'; badge.textContent = '● Running'; }
+  else { badge.className = 'badge bg-secondary'; badge.textContent = 'Idle'; }
+}
+async function startBot() {
+  clearLog();
+  const portal  = document.getElementById('sel-portal').value;
+  const profile = document.getElementById('sel-profile').value;
+  const dry_run = document.getElementById('dry-run').checked;
+  appendLog('Starting bot…');
+  const r = await fetch('/api/run/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ portal, profile, dry_run }) });
+  const d = await r.json();
+  if (!d.ok) { appendLog('Error: ' + d.msg); return; }
+  setRunning(true);
+  startStream();
+}
+async function stopBot() {
+  const r = await fetch('/api/run/stop', { method: 'POST' });
+  const d = await r.json();
+  appendLog(d.msg);
+  setRunning(false);
+  if (es) { es.close(); es = null; }
+}
+function startStream() {
+  if (es) es.close();
+  es = new EventSource('/api/run/logs?from=0');
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.line !== undefined) appendLog(d.line);
+    if (d.done) { setRunning(false); es.close(); es = null; appendLog('── Run finished ──'); loadSessionStats(); }
+  };
+  es.onerror = () => { setRunning(false); es.close(); es = null; };
+}
+async function loadSessionStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    const s = d.summary;
+    document.getElementById('session-stats').innerHTML = `
+      <div class="d-flex justify-content-between py-1 border-bottom border-secondary"><span>Total Applied</span><strong class="text-success">${s.applied||0}</strong></div>
+      <div class="d-flex justify-content-between py-1 border-bottom border-secondary"><span>Total Failed</span><strong class="text-danger">${s.failed||0}</strong></div>
+      <div class="d-flex justify-content-between py-1"><span>Total Skipped</span><strong class="text-secondary">${s.skipped||0}</strong></div>`;
+  } catch {}
+}
+(async () => {
+  const r = await fetch('/api/run/status');
+  const d = await r.json();
+  if (d.running) { setRunning(true); startStream(); }
+  loadSessionStats();
+})();
+</script>
+{% endblock %}
